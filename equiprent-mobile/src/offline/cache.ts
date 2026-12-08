@@ -1,4 +1,5 @@
 import * as SQLite from 'expo-sqlite';
+import { MODO_DISPOSITIVO } from '../security/sesionDispositivo';
 import { unidadesApi, type ActualizarUnidadRequest, type UnidadEquipoDto } from '../infra/http/unidadesApi';
 import { mismaVersion } from './conflictos';
 
@@ -50,7 +51,9 @@ let iniciada = false;
 
 /** Abre (una sola vez) la base local y crea las tablas si no existen. */
 async function database(): Promise<SQLite.SQLiteDatabase> {
-    if (!dbPromise) dbPromise = SQLite.openDatabaseAsync('equiprent_offline.db');
+    if (!dbPromise) dbPromise = SQLite.openDatabaseAsync(
+        MODO_DISPOSITIVO ? 'equiprent_dispositivo_offline.db' : 'equiprent_offline.db'
+    );
     const db = await dbPromise;
     if (!iniciada) {
         await db.execAsync(`

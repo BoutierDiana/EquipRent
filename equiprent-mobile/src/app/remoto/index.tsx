@@ -5,6 +5,7 @@ import { ReturnButton } from '../../components/ReturnButton';
 import { API_BASE_URL } from '../../infra/http/apiClient';
 import { useAuth } from '../../state/AuthContext';
 import { PALETTE } from '../../theme/palette';
+import { MODO_DISPOSITIVO } from '../../security/sesionDispositivo';
 
 /**
  * Ruta /remoto (Guía 09): punto de entrada a los datos PERSISTIDOS.
@@ -23,26 +24,27 @@ export default function AreaRemotaScreen() {
     return (
         <ScrollView contentContainerStyle={styles.contenido}>
             <ReturnButton destinoSiNoHayHistorial="/" />
-            <Text style={styles.etiqueta}>SPRING BOOT · POSTGRESQL</Text>
-            <Text style={styles.titulo}>Datos PERSISTIDOS (API)</Text>
-            <Text style={styles.ayuda}>
-                Estas pantallas leen y escriben en la base de datos real. Son distintas del
-                laboratorio local: aquí los cambios sobreviven al recargar la app.
-            </Text>
-            <Text style={styles.url}>{API_BASE_URL}</Text>
+            <Text style={styles.titulo}>{MODO_DISPOSITIVO ? 'Herramientas y taller' : 'Datos PERSISTIDOS (API)'}</Text>
+            {!MODO_DISPOSITIVO && <>
+                <Text style={styles.ayuda}>
+                    Estas pantallas leen y escriben en la base de datos real. Son distintas del
+                    laboratorio local: aquí los cambios sobreviven al recargar la app.
+                </Text>
+                <Text style={styles.url}>{API_BASE_URL}</Text>
 
-            <View style={styles.sesion}>
-                <View style={styles.punto} />
-                <Text style={styles.sesionTexto}>Sesión: {usuario ?? 'usuario'} · JWT en SecureStore</Text>
-                <Pressable
-                    onPress={() => void cerrarSesion()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Cerrar sesión"
-                    style={styles.salir}
-                >
-                    <Text style={styles.salirTexto}>SALIR</Text>
-                </Pressable>
-            </View>
+                <View style={styles.sesion}>
+                    <View style={styles.punto} />
+                    <Text style={styles.sesionTexto}>Sesión: {usuario ?? 'usuario'} · JWT en SecureStore</Text>
+                    <Pressable
+                        onPress={() => void cerrarSesion()}
+                        accessibilityRole="button"
+                        accessibilityLabel="Cerrar sesión"
+                        style={styles.salir}
+                    >
+                        <Text style={styles.salirTexto}>SALIR</Text>
+                    </Pressable>
+                </View>
+            </>}
 
             <Link href="/remoto/unidades" asChild>
                 <Pressable style={styles.boton} accessibilityRole="link">

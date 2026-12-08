@@ -17,7 +17,8 @@
     },
     "nube": {
       "extends": "preview",
-      "env": { "EQUIPRENT_VARIANTE": "nube" }
+      "autoIncrement": true,
+      "env": { "EQUIPRENT_VARIANTE": "nube", "EXPO_PUBLIC_ACCESO_DISPOSITIVO": "1" }
     },
     "production": {
       "environment": "production",

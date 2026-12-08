@@ -16,6 +16,7 @@ import { mensajeDeError } from '../../infra/http/apiClient';
 import { fotosApi, type FotoEvidenciaDto } from '../../infra/http/fotosApi';
 import { mantenimientosApi, type MantenimientoDto } from '../../infra/http/mantenimientosApi';
 import { useAuth } from '../../state/AuthContext';
+import { MODO_DISPOSITIVO, observarDispositivo, sesionActual } from '../../security/sesionDispositivo';
 import { PALETTE } from '../../theme/palette';
 import { formatearCatalogo, formatearFecha } from '../../utils/formato';
 import { leerIdPositivo } from '../../utils/routeParams';
@@ -30,7 +31,9 @@ const MAXIMO_BYTES = 4_000_000; // mismo límite que FotoEvidenciaService
  */
 export default function FotosEvidenciaScreen() {
     const { mantenimientoId } = useLocalSearchParams<{ mantenimientoId?: string }>();
-    const { token } = useAuth();
+    const { token: tokenOperador } = useAuth();
+    const instalacion = React.useSyncExternalStore(observarDispositivo, sesionActual, sesionActual);
+    const token = MODO_DISPOSITIVO ? instalacion?.token : tokenOperador;
 
     const [ordenes, setOrdenes] = useState<MantenimientoDto[]>([]);
     const [ordenId, setOrdenId] = useState<number | null>(leerIdPositivo(mantenimientoId));

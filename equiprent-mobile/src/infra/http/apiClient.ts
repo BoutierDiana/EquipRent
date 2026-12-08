@@ -1,4 +1,5 @@
 import { tokenStorage } from '../../security/tokenStorage';
+import { MODO_DISPOSITIVO, tokenDispositivo, type RespuestaDispositivo } from '../../security/sesionDispositivo';
 
 // INFRAESTRUCTURA HTTP (Guía 08): cliente HTTP único de EquipRent Mobile.
 // Las pantallas NO llaman a fetch directamente: pasan por los servicios
@@ -70,9 +71,27 @@ export async function requestHttp<T>(
     if (!ruta.startsWith('/')) {
         throw new Error('La ruta debe comenzar con "/": el token solo viaja a API_BASE_URL.');
     }
-    const url = `${API_BASE_URL}${ruta}`;
-    // Guía 11: si hay sesión, se adjunta "Authorization: Bearer <token>".
+    if (MODO_DISPOSITIVO) {
+        if (ruta === '/health' || ruta.startsWith('/auth/')) {
+            return enviarHttp<T>(ruta, opciones, tiempoLimiteMs, null);
+        }
+        const abrir = (claveInstalacion: string | null) => enviarHttp<RespuestaDispositivo>(
+            '/auth/dispositivo', { method: 'POST', body: JSON.stringify({ claveInstalacion }) }, tiempoLimiteMs, null
+        );
+        const token = await tokenDispositivo(abrir);
+        try {
+            return await enviarHttp<T>(ruta, opciones, tiempoLimiteMs, token);
+        } catch (error) {
+            if (!(error instanceof HttpError) || error.status !== 401) throw error;
+            return enviarHttp<T>(ruta, opciones, tiempoLimiteMs, await tokenDispositivo(abrir, token));
+        }
+    }
     const token = await tokenStorage.leer().catch(() => null);
+    return enviarHttp<T>(ruta, opciones, tiempoLimiteMs, token);
+}
+
+async function enviarHttp<T>(ruta: string, opciones: RequestInit, tiempoLimiteMs: number, token: string | null): Promise<T> {
+    const url = `${API_BASE_URL}${ruta}`;
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), tiempoLimiteMs);
     // Guía 13: con FormData NO se fija Content-Type; fetch agrega 'multipart/form-data; boundary=...'.
@@ -115,7 +134,7 @@ export async function requestHttp<T>(
 
     if (!respuesta.ok) {
         // 401 en una ruta protegida = la sesión ya no sirve (el 401 del login es "clave mala").
-        if (respuesta.status === 401 && token && ruta !== '/auth/login') {
+        if (!MODO_DISPOSITIVO && respuesta.status === 401 && token && ruta !== '/auth/login') {
             alNoAutorizado?.();
         }
         const cuerpo = (datos ?? {}) as CuerpoError;

@@ -6,6 +6,7 @@ import type { UnidadRemotaFormulario } from '../../../domain/validaciones';
 import { HttpError, mensajeDeError } from '../../../infra/http/apiClient';
 import { aActualizarRequest, unidadesApi } from '../../../infra/http/unidadesApi';
 import { PALETTE } from '../../../theme/palette';
+import { MODO_DISPOSITIVO } from '../../../security/sesionDispositivo';
 
 /**
  * Ruta /remoto/unidades/nuevo (Guía 09): POST /api/unidades-equipo.
@@ -40,7 +41,7 @@ export default function NuevaUnidadRemotaScreen() {
         >
             <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
                 <UnidadRemotaForm
-                    textoBoton="Guardar en PostgreSQL"
+                    textoBoton={MODO_DISPOSITIVO ? 'Guardar herramienta' : 'Guardar en PostgreSQL'}
                     enviando={enviando}
                     erroresServidor={erroresServidor}
                     alGuardar={(datos) => void guardar(datos)}
