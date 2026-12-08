@@ -15,6 +15,10 @@
       "environment": "preview",
       "android": { "buildType": "apk" }
     },
+    "nube": {
+      "extends": "preview",
+      "env": { "EQUIPRENT_VARIANTE": "nube" }
+    },
     "production": {
       "environment": "production",
       "autoIncrement": true,

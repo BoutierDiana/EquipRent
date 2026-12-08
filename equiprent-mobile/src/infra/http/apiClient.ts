@@ -18,8 +18,10 @@ import { tokenStorage } from '../../security/tokenStorage';
  */
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8080/api';
 
-/** Tiempo máximo de espera antes de abortar una petición (ms). */
-export const TIEMPO_LIMITE_MS = 10000;
+/** Render Free puede tardar más de un minuto en reactivar Spring Boot tras un periodo inactivo. */
+export const TIEMPO_LIMITE_MS = /^https:\/\/[^/]+\.onrender\.com(?:\/|$)/i.test(API_BASE_URL)
+    ? 180_000
+    : 10_000;
 
 /** Error HTTP con el código de estado devuelto por el backend (400, 404, 409, 500...). */
 export class HttpError extends Error {
@@ -55,7 +57,7 @@ type CuerpoError = { message?: unknown; fieldErrors?: Record<string, string> };
  * respuesta.ok y se lanza el error a mano.
  *
  * Tipos de fallo que distingue:
- *  - Tiempo agotado (10 s)      -> Error 'El servidor no respondió...'
+ *  - Tiempo agotado             -> Error 'El servidor no respondió...'
  *  - Sin conexión / URL errónea -> Error 'Fallo de conexión...'
  *  - Respuesta no JSON          -> HttpError 502
  *  - 4xx / 5xx                  -> HttpError con el mensaje del backend

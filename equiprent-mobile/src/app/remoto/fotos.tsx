@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams } from 'expo-router';
 import {
@@ -36,6 +36,7 @@ export default function FotosEvidenciaScreen() {
     const [ordenId, setOrdenId] = useState<number | null>(leerIdPositivo(mantenimientoId));
     const [imagen, setImagen] = useState<ImagePicker.ImagePickerAsset | null>(null);
     const [subidas, setSubidas] = useState<FotoEvidenciaDto[]>([]);
+    const [revisionFotos, setRevisionFotos] = useState(0);
     const [estado, setEstado] = useState('Elige una orden y luego una imagen.');
     const [permisoBloqueado, setPermisoBloqueado] = useState(false);
     const [ocupado, setOcupado] = useState(false);
@@ -51,20 +52,22 @@ export default function FotosEvidenciaScreen() {
         };
     }, []);
 
-    const cargarSubidas = useCallback(async (id: number) => {
-        try {
-            setSubidas(await fotosApi.listar(id));
-        } catch (e) {
-            setSubidas([]);
-            setEstado(mensajeDeError(e));
-        }
-    }, []);
-
     useEffect(() => {
-        if (ordenId !== null) void cargarSubidas(ordenId);
-    }, [ordenId, cargarSubidas]);
+        if (ordenId === null) return;
+        let vigente = true;
+        fotosApi.listar(ordenId)
+            .then((lista) => vigente && setSubidas(lista))
+            .catch((e: unknown) => {
+                if (vigente) {
+                    setSubidas([]);
+                    setEstado(mensajeDeError(e));
+                }
+            });
+        return () => { vigente = false; };
+    }, [ordenId, revisionFotos]);
 
     function elegirOrden(id: number) {
+        if (id !== ordenId) setSubidas([]);
         setOrdenId(id);
         setImagen(null);
         setEstado('Ahora elige una imagen de la galería o toma una foto.');
@@ -121,7 +124,7 @@ export default function FotosEvidenciaScreen() {
             const foto = await fotosApi.subir(ordenId, imagen);
             setEstado(`Guardada en el servidor: ${foto.filename} (${Math.round(foto.size / 1024)} KB).`);
             setImagen(null);
-            await cargarSubidas(ordenId);
+            setRevisionFotos((actual) => actual + 1);
         } catch (e) {
             setEstado(mensajeDeError(e));
         } finally {
@@ -148,6 +151,7 @@ export default function FotosEvidenciaScreen() {
                     <Pressable
                         key={o.id}
                         onPress={() => elegirOrden(o.id)}
+                        disabled={ocupado}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: elegida }}
                         style={[styles.opcion, elegida && styles.opcionElegida]}

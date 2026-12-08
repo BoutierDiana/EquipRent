@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(FotoEvidenciaController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @Import({FotoEvidenciaService.class, FotoLocalStorageAdapter.class})
-@TestPropertySource(properties = "equiprent.uploads.dir=target/test-uploads")
+@TestPropertySource(properties = {"equiprent.fotos.storage=local", "equiprent.uploads.dir=target/test-uploads"})
 class FotoEvidenciaControllerTest {
 
     private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10, 'J', 'F', 'I', 'F'};
