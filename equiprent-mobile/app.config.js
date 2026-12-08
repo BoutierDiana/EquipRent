@@ -12,6 +12,7 @@ module.exports = ({ config }) => {
     const app = nube ? {
         ...config,
         name: 'EquipRent Nube',
+        version: '1.1.0',
         owner: 'sebasss1234',
         slug: 'equiprent-nube',
         scheme: 'equiprent-nube',

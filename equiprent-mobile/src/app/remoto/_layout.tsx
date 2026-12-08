@@ -4,6 +4,7 @@ import { Redirect, Stack } from 'expo-router';
 import { useAuth } from '../../state/AuthContext';
 import { OPCIONES_STACK } from '../../theme/navegacion';
 import { PALETTE } from '../../theme/palette';
+import { MODO_DISPOSITIVO } from '../../security/sesionDispositivo';
 
 /**
  * Guardia de /remoto (Guía 11): sin token, cualquier pantalla de datos
@@ -13,7 +14,7 @@ import { PALETTE } from '../../theme/palette';
 export default function RemotoLayout() {
     const { cargando, token } = useAuth();
 
-    if (cargando) {
+    if (!MODO_DISPOSITIVO && cargando) {
         return (
             <View style={{ flex: 1, justifyContent: 'center', backgroundColor: PALETTE.fondo }}>
                 <ActivityIndicator size="large" color={PALETTE.lima} />
@@ -21,15 +22,15 @@ export default function RemotoLayout() {
         );
     }
 
-    if (!token) {
+    if (!MODO_DISPOSITIVO && !token) {
         return <Redirect href="/login" />;
     }
 
     return (
         <Stack screenOptions={OPCIONES_STACK}>
             <Stack.Screen name="index" options={{ title: 'Datos Persistidos' }} />
-            <Stack.Screen name="unidades/index" options={{ title: 'Unidades (API)' }} />
-            <Stack.Screen name="unidades/nuevo" options={{ title: 'Nueva Unidad (API)' }} />
+            <Stack.Screen name="unidades/index" options={{ title: MODO_DISPOSITIVO ? 'EquipRent' : 'Unidades (API)' }} />
+            <Stack.Screen name="unidades/nuevo" options={{ title: MODO_DISPOSITIVO ? 'Agregar herramienta' : 'Nueva Unidad (API)' }} />
             <Stack.Screen name="unidades/editar/[id]" options={{ title: 'Editar Unidad (API)' }} />
             <Stack.Screen name="unidades/[id]" options={{ title: 'Ficha Remota' }} />
             <Stack.Screen name="mantenimientos/index" options={{ title: 'Órdenes (API)' }} />

@@ -15,6 +15,7 @@ import { UnidadRemotaCard } from '../../../components/UnidadRemotaCard';
 import { mensajeDeError } from '../../../infra/http/apiClient';
 import { unidadesApi, type UnidadEquipoDto } from '../../../infra/http/unidadesApi';
 import { PALETTE } from '../../../theme/palette';
+import { MODO_DISPOSITIVO, observarDispositivo, sesionActual } from '../../../security/sesionDispositivo';
 
 /**
  * Ruta /remoto/unidades (Guía 09): catálogo PERSISTIDO en PostgreSQL.
@@ -24,6 +25,7 @@ import { PALETTE } from '../../../theme/palette';
  */
 export default function UnidadesRemotasScreen() {
     const router = useRouter();
+    const instalacion = React.useSyncExternalStore(observarDispositivo, sesionActual, sesionActual);
     const [unidades, setUnidades] = useState<UnidadEquipoDto[]>([]);
     const [cargando, setCargando] = useState(true);
     const [refrescando, setRefrescando] = useState(false);
@@ -53,7 +55,7 @@ export default function UnidadesRemotasScreen() {
         return (
             <View style={styles.centro}>
                 <ActivityIndicator size="large" color={PALETTE.lima} />
-                <Text style={styles.cargandoTexto}>Sincronizando con el backend...</Text>
+                <Text style={styles.cargandoTexto}>Cargando tus herramientas…</Text>
             </View>
         );
     }
@@ -91,18 +93,23 @@ export default function UnidadesRemotasScreen() {
             }
             ListHeaderComponent={
                 <View style={styles.encabezado}>
-                    <ReturnButton destinoSiNoHayHistorial="/remoto" />
-                    <Text style={styles.titulo}>Unidades en PostgreSQL</Text>
-                    <Text style={styles.ayuda}>CRUD REST real: los cambios sobreviven al recargar la app.</Text>
+                    {!MODO_DISPOSITIVO && <ReturnButton destinoSiNoHayHistorial="/remoto" />}
+                    <Text style={styles.titulo}>{MODO_DISPOSITIVO ? 'Mis herramientas' : 'Unidades en PostgreSQL'}</Text>
+                    {MODO_DISPOSITIVO && instalacion && (
+                        <Text selectable style={styles.ayuda}>Este dispositivo · {instalacion.id.slice(0, 12)}</Text>
+                    )}
                     <Link href="/remoto/unidades/nuevo" asChild>
                         <Pressable
                             style={({ pressed }) => [styles.nuevo, pressed && styles.presionado]}
                             accessibilityRole="link"
-                            accessibilityLabel="Registrar unidad remota"
+                            accessibilityLabel={MODO_DISPOSITIVO ? 'Agregar herramienta' : 'Registrar unidad remota'}
                         >
-                            <Text style={styles.nuevoTexto}>+ Registrar unidad REMOTA</Text>
+                            <Text style={styles.nuevoTexto}>{MODO_DISPOSITIVO ? 'Agregar herramienta' : '+ Registrar unidad REMOTA'}</Text>
                         </Pressable>
                     </Link>
+                    {MODO_DISPOSITIVO && (
+                        <Link href="/remoto" style={styles.otrasOpciones}>Órdenes de taller y más opciones</Link>
+                    )}
                 </View>
             }
             renderItem={({ item }) => (
@@ -114,11 +121,12 @@ export default function UnidadesRemotasScreen() {
                 />
             )}
             ListEmptyComponent={
-                <EmptyState mensaje="El servidor respondió correctamente, pero no hay unidades de equipo registradas." />
+                <EmptyState mensaje={MODO_DISPOSITIVO ? 'Agregá tu primera herramienta para verla aquí.' :
+                    'El servidor respondió correctamente, pero no hay unidades de equipo registradas.'} />
             }
             ListFooterComponent={
                 unidades.length > 0 ? (
-                    <Text style={styles.pie}>Desliza hacia abajo para recargar · GET /api/unidades-equipo</Text>
+                    <Text style={styles.pie}>Deslizá hacia abajo para actualizar</Text>
                 ) : null
             }
         />
@@ -130,6 +138,7 @@ const styles = StyleSheet.create({
     encabezado: { marginBottom: 12 },
     titulo: { fontSize: 23, fontWeight: '800', color: PALETTE.principal },
     ayuda: { marginTop: 8, color: PALETTE.secundario, lineHeight: 21 },
+    otrasOpciones: { marginVertical: 12, paddingVertical: 8, color: PALETTE.acento, fontWeight: '700' },
     nuevo: {
         marginTop: 16,
         minHeight: 48,

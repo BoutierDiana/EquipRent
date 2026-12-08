@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link } from 'expo-router';
+import { Link, Redirect } from 'expo-router';
+import { MODO_DISPOSITIVO } from '../security/sesionDispositivo';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MetricCard } from '../components/MetricCard';
 import { useEquipRentStats } from '../hooks/useEquipRentStats';
@@ -7,6 +8,11 @@ import { PALETTE } from '../theme/palette';
 
 /** Ruta / : menú principal de EquipRent Mobile. */
 export default function InicioScreen() {
+    if (MODO_DISPOSITIVO) return <Redirect href="/remoto/unidades" />;
+    return <InicioLaboratorio />;
+}
+
+function InicioLaboratorio() {
     // Guía 07: la pantalla no calcula nada; el hook entrega el resumen ya listo.
     const resumen = useEquipRentStats();
     return (

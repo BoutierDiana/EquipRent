@@ -13,6 +13,11 @@ public class UnidadEquipoJpaEntity {
     @Column(name = "unidad_equipo_id")
     private Long id;
 
+    @Column(name = "dispositivo_id", length = 64, updatable = false)
+    private String dispositivoId;
+
+    public void setDispositivoId(String dispositivoId) { this.dispositivoId = dispositivoId; }
+
     @Column(name = "equipo_id", nullable = false)
     private Long equipoId;
 

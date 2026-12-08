@@ -59,9 +59,13 @@ public class JwtSecurityConfig {
         http.authorizeHttpRequests(auth -> {
             auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
             auth.requestMatchers("/api/health", "/api/auth/login").permitAll();
+            auth.requestMatchers(HttpMethod.POST, "/api/auth/dispositivo").permitAll();
             auth.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll();
             if (required) {
-                auth.anyRequest().authenticated();
+                auth.requestMatchers("/api/unidades-equipo", "/api/unidades-equipo/**",
+                                "/api/mantenimientos", "/api/mantenimientos/**")
+                        .hasAnyAuthority("SCOPE_write", "SCOPE_dispositivo");
+                auth.anyRequest().hasAuthority("SCOPE_write");
             } else {
                 auth.anyRequest().permitAll();
             }

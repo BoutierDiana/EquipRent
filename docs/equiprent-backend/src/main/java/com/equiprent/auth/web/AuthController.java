@@ -2,6 +2,7 @@ package com.equiprent.auth.web;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -15,6 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.HexFormat;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
@@ -32,6 +38,11 @@ public class AuthController {
             @NotBlank(message = "La contraseña es obligatoria") String password) {}
 
     public record LoginResponse(String accessToken, String tokenType, long expiresIn, String username) {}
+
+    public record DispositivoRequest(@Pattern(regexp = "[0-9a-f]{64}") String claveInstalacion) {}
+    public record DispositivoResponse(String accessToken, long expiresIn, String dispositivoId,
+                                      String claveInstalacion) {}
+    private final SecureRandom random = new SecureRandom();
 
     private final JwtEncoder encoder;
     private final String demoUser;
@@ -57,17 +68,37 @@ public class AuthController {
             throw new CredencialesInvalidasException(); // 401, mismo mensaje para usuario o clave
         }
 
+        return new LoginResponse(emitirToken(demoUser, "read write"), "Bearer", minutos * 60, demoUser);
+    }
+
+    @PostMapping("/dispositivo")
+    public ResponseEntity<DispositivoResponse> dispositivo(@Valid @RequestBody DispositivoRequest solicitud)
+            throws NoSuchAlgorithmException {
+        String clave = solicitud.claveInstalacion();
+        boolean nueva = clave == null;
+        if (nueva) {
+            byte[] bytes = new byte[32];
+            random.nextBytes(bytes);
+            clave = HexFormat.of().formatHex(bytes);
+        }
+        // El identificador visible en DataGrip no permite recuperar la clave del teléfono.
+        String id = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(HexFormat.of().parseHex(clave)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new DispositivoResponse(
+                emitirToken(id, "dispositivo"), minutos * 60, id, nueva ? clave : null));
+    }
+
+    private String emitirToken(String sujeto, String alcance) {
         Instant ahora = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("equiprent-backend")
-                .subject(demoUser)
+                .subject(sujeto)
                 .issuedAt(ahora)
                 .expiresAt(ahora.plus(minutos, ChronoUnit.MINUTES))
-                .claim("scope", "read write")
+                .claim("scope", alcance)
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
-        return new LoginResponse(token, "Bearer", minutos * 60, demoUser);
+        return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
     private static boolean iguales(String esperado, String recibido) {
