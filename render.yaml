@@ -1,0 +1,26 @@
+# Blueprint de Render: backend Spring Boot de EquipRent (plan gratis).
+# La base de datos PostgreSQL está en Neon (gratis, no caduca).
+services:
+  - type: web
+    name: equiprent-api
+    runtime: docker
+    plan: free
+    rootDir: docs/equiprent-backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DB_URL          # jdbc:postgresql://<host-neon>/equiprent?sslmode=require
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: EQUIPRENT_JWT_SECRET
+        generateValue: true
+      - key: LOG_SQL
+        value: info
+      - key: LOG_SQL_PARAMS
+        value: info
+      - key: EQUIPRENT_UPLOADS_DIR
+        value: /tmp/archivos
