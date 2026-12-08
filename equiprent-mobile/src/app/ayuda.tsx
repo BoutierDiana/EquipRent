@@ -37,7 +37,7 @@ export default function AyudaScreen() {
             </Text>
             <Link href={{ pathname: '/mantenimientos/[id]', params: { id: 'abc' } }} asChild>
                 <Pressable style={styles.accion} accessibilityRole="link">
-                    <Text style={styles.accionTexto}>Probar Mantenimiento ID "abc" (Inválido)</Text>
+                    <Text style={styles.accionTexto}>Probar Mantenimiento ID &quot;abc&quot; (Inválido)</Text>
                 </Pressable>
             </Link>
 

@@ -5,22 +5,42 @@ services:
     name: equiprent-api
     runtime: docker
     plan: free
+    branch: deploy/render
+    region: oregon
     rootDir: docs/equiprent-backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
-    autoDeploy: true
+    autoDeployTrigger: commit
     envVars:
-      - key: DB_URL          # jdbc:postgresql://<host-neon>/equiprent?sslmode=require
+      - key: DB_URL          # URL JDBC de Neon para la aplicación.
         sync: false
       - key: DB_USERNAME
         sync: false
       - key: DB_PASSWORD
         sync: false
+      - key: SPRING_FLYWAY_URL    # URL JDBC directa de la misma base, sin el sufijo -pooler.
+        sync: false
+      - key: SPRING_FLYWAY_USER
+        sync: false
+      - key: SPRING_FLYWAY_PASSWORD
+        sync: false
+      - key: SPRING_FLYWAY_BASELINE_ON_MIGRATE
+        value: "false"
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "4"
+      - key: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
+        value: "0"
+      - key: EQUIPRENT_AUTH_REQUIRED
+        value: "true"
+      - key: EQUIPRENT_DEMO_USER
+        value: admin
+      - key: EQUIPRENT_DEMO_PASSWORD
+        generateValue: true
       - key: EQUIPRENT_JWT_SECRET
         generateValue: true
       - key: LOG_SQL
         value: info
       - key: LOG_SQL_PARAMS
         value: info
-      - key: EQUIPRENT_UPLOADS_DIR
-        value: /tmp/archivos
+      - key: EQUIPRENT_FOTOS_STORAGE
+        value: postgres

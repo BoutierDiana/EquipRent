@@ -3,6 +3,7 @@ package com.equiprent.mantenimiento.infrastructure.adapter.out.storage;
 import com.equiprent.mantenimiento.domain.model.FotoEvidencia;
 import com.equiprent.mantenimiento.domain.port.out.FotoStoragePort;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -22,6 +23,7 @@ import java.util.stream.Stream;
  * En producción se reemplaza por S3/Blob Storage sin tocar el servicio (mismo puerto).
  */
 @Component
+@ConditionalOnProperty(name = "equiprent.fotos.storage", havingValue = "local", matchIfMissing = true)
 public class FotoLocalStorageAdapter implements FotoStoragePort {
 
     private final Path raiz;

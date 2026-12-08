@@ -1,4 +1,4 @@
-import { API_BASE_URL, requestHttp } from './apiClient';
+import { API_BASE_URL, requestHttp, TIEMPO_LIMITE_MS } from './apiClient';
 
 /** Respuesta del backend (record FotoEvidencia de Spring Boot). */
 export type FotoEvidenciaDto = {
@@ -9,7 +9,7 @@ export type FotoEvidenciaDto = {
 };
 
 /** Subir puede tardar más que un GET (imagen de 1-4 MB por Wi-Fi). */
-const LIMITE_SUBIDA_MS = 30000;
+const LIMITE_SUBIDA_MS = Math.max(30_000, TIEMPO_LIMITE_MS);
 
 /** Foto elegida en el teléfono (ImagePickerAsset reducido a lo que se envía). */
 export type FotoLocal = { uri: string; mimeType?: string | null; fileName?: string | null };
