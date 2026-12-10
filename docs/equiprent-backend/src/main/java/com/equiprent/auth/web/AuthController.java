@@ -1,5 +1,6 @@
 package com.equiprent.auth.web;
 
+import com.equiprent.shared.security.DispositivoActual;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -45,15 +46,17 @@ public class AuthController {
     private final SecureRandom random = new SecureRandom();
 
     private final JwtEncoder encoder;
+    private final DispositivoActual dispositivos;
     private final String demoUser;
     private final String demoPassword;
     private final long minutos;
 
-    public AuthController(JwtEncoder encoder,
+    public AuthController(JwtEncoder encoder, DispositivoActual dispositivos,
                           @Value("${equiprent.demo.user}") String demoUser,
                           @Value("${equiprent.demo.password}") String demoPassword,
                           @Value("${equiprent.jwt.minutes:30}") long minutos) {
         this.encoder = encoder;
+        this.dispositivos = dispositivos;
         this.demoUser = demoUser;
         this.demoPassword = demoPassword;
         this.minutos = minutos;
@@ -84,8 +87,10 @@ public class AuthController {
         // El identificador visible en DataGrip no permite recuperar la clave del teléfono.
         String id = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(HexFormat.of().parseHex(clave)));
+        String token = emitirToken(id, "dispositivo");
+        dispositivos.registrarInstalacion(id);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new DispositivoResponse(
-                emitirToken(id, "dispositivo"), minutos * 60, id, nueva ? clave : null));
+                token, minutos * 60, id, nueva ? clave : null));
     }
 
     private String emitirToken(String sujeto, String alcance) {

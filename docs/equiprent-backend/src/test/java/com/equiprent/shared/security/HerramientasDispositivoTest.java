@@ -40,6 +40,10 @@ class HerramientasDispositivoTest {
         String dispositivo = primera.get("dispositivoId").asText();
         assertThat(renovada.get("dispositivoId").asText()).isEqualTo(dispositivo);
         assertThat(otra.get("dispositivoId").asText()).isNotEqualTo(dispositivo);
+        assertThat(db.queryForObject("SELECT count(*) FROM equiprent.dispositivo_movil WHERE dispositivo_id IN (?, ?)",
+                Long.class, dispositivo, otra.get("dispositivoId").asText())).isEqualTo(2L);
+        assertThat(db.queryForObject("SELECT count(*) FROM equiprent.cambio_dispositivo WHERE dispositivo_id = ?",
+                Long.class, dispositivo)).isZero();
         String token = "Bearer " + renovada.get("accessToken").asText();
         String serie = "TEST-" + UUID.randomUUID();
         String ruta = "/api/unidades-equipo";
