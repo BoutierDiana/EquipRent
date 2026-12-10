@@ -14,6 +14,13 @@ public class DispositivoActual {
         this.jdbc = jdbc;
     }
 
+    public void registrarInstalacion(String dispositivoId) {
+        jdbc.update("""
+                INSERT INTO equiprent.dispositivo_movil (dispositivo_id) VALUES (?)
+                ON CONFLICT (dispositivo_id) DO NOTHING
+                """, dispositivoId);
+    }
+
     public Optional<String> id() {
         var autenticacion = SecurityContextHolder.getContext().getAuthentication();
         if (autenticacion instanceof JwtAuthenticationToken jwt && jwt.getAuthorities().stream()

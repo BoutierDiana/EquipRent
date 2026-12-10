@@ -41,6 +41,7 @@ class SeguridadJwtTest {
 
     @Autowired private MockMvc mockMvc;
 
+    @MockBean private DispositivoActual dispositivos;
     @MockBean private RegistrarUnidadEquipoUseCase registrarUseCase;
     @MockBean private ConsultarUnidadEquipoUseCase consultarUseCase;
     @MockBean private ActualizarUnidadEquipoUseCase actualizarUseCase;
